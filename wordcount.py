@@ -1,12 +1,20 @@
 """Count the lines, words and characters in a text file."""
 
 import argparse
+import re
 import sys
+from collections import Counter
 
 
 def count(text):
     """Return (lines, words, characters) for the given text."""
     return len(text.splitlines()), len(text.split()), len(text)
+
+
+def top_words(text, limit):
+    """Return the most common words as (word, count) pairs, ignoring case."""
+    words = re.findall(r"\w+(?:'\w+)*", text.lower())
+    return Counter(words).most_common(limit)
 
 
 def read(path):
@@ -27,11 +35,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="*", default=["-"],
                         help="text files to count (default: standard input)")
+    parser.add_argument("--top", type=int, default=0, metavar="N",
+                        help="also show the N most common words")
     args = parser.parse_args()
+    if args.top < 0:
+        parser.error("--top must be 0 or more")
 
     for path in args.files:
-        lines, words, characters = count(read(path))
+        text = read(path)
+        lines, words, characters = count(text)
         print(f"{path}: {lines} lines, {words} words, {characters} characters")
+        for word, total in top_words(text, args.top):
+            print(f"  {word}: {total}")
 
 
 if __name__ == "__main__":
