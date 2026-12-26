@@ -1,5 +1,6 @@
 """Count the lines, words and characters in a text file."""
 
+import argparse
 import sys
 
 
@@ -8,16 +9,23 @@ def count(text):
     return len(text.splitlines()), len(text.split()), len(text)
 
 
-def main():
-    if len(sys.argv) != 2:
-        sys.exit("usage: python wordcount.py <file>")
+def read(path):
+    """Return the text of a file, or exit with a message if it is unreadable."""
     try:
-        with open(sys.argv[1], encoding="utf-8") as file:
-            text = file.read()
+        with open(path, encoding="utf-8") as file:
+            return file.read()
     except (OSError, UnicodeDecodeError) as error:
-        sys.exit(f"cannot read {sys.argv[1]}: {error}")
-    lines, words, characters = count(text)
-    print(f"{lines} lines, {words} words, {characters} characters")
+        sys.exit(f"cannot read {path}: {error}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("files", nargs="+", help="text files to count")
+    args = parser.parse_args()
+
+    for path in args.files:
+        lines, words, characters = count(read(path))
+        print(f"{path}: {lines} lines, {words} words, {characters} characters")
 
 
 if __name__ == "__main__":
