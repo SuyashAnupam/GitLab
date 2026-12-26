@@ -10,8 +10,13 @@ def count(text):
 
 
 def read(path):
-    """Return the text of a file, or exit with a message if it is unreadable."""
+    """Return the text of a file, or exit with a message if it is unreadable.
+
+    A path of "-" reads from standard input.
+    """
     try:
+        if path == "-":
+            return sys.stdin.read()
         with open(path, encoding="utf-8") as file:
             return file.read()
     except (OSError, UnicodeDecodeError) as error:
@@ -20,7 +25,8 @@ def read(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="+", help="text files to count")
+    parser.add_argument("files", nargs="*", default=["-"],
+                        help="text files to count (default: standard input)")
     args = parser.parse_args()
 
     for path in args.files:
