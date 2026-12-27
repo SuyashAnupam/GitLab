@@ -39,7 +39,7 @@ def read(path):
         sys.exit(f"cannot read {path}: {error}")
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="*", default=["-"],
                         help="text files to count (default: standard input)")
@@ -49,7 +49,7 @@ def main():
                         help="leave words like \"the\" and \"and\" out of --top")
     parser.add_argument("--json", action="store_true",
                         help="print the results as JSON")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.top < 0:
         parser.error("--top must be 0 or more")
 
