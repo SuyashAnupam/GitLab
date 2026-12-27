@@ -2,6 +2,7 @@
 
 import argparse
 import subprocess
+import sys
 from collections import Counter
 
 FORMATS = {"day": "%as", "author": "%an"}
@@ -12,7 +13,12 @@ def git_log(fmt, since=None):
     command = ["git", "log", f"--format={fmt}"]
     if since:
         command.append(f"--since={since}")
-    result = subprocess.run(command, capture_output=True, encoding="utf-8", check=True)
+    try:
+        result = subprocess.run(command, capture_output=True, encoding="utf-8", check=True)
+    except FileNotFoundError:
+        sys.exit("git is not installed or not on the PATH")
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"git log failed: {error.stderr.strip()}")
     return result.stdout.splitlines()
 
 
