@@ -7,9 +7,11 @@ from collections import Counter
 FORMATS = {"day": "%as", "author": "%an"}
 
 
-def git_log(fmt):
+def git_log(fmt, since=None):
     """Return one line of git log output per commit, in the given format."""
     command = ["git", "log", f"--format={fmt}"]
+    if since:
+        command.append(f"--since={since}")
     result = subprocess.run(command, capture_output=True, encoding="utf-8", check=True)
     return result.stdout.splitlines()
 
@@ -24,9 +26,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--by", choices=FORMATS, default="day",
                         help="what to group commits by (default: day)")
+    parser.add_argument("--since", metavar="DATE",
+                        help="only count commits after this date, such as \"1 week ago\"")
     args = parser.parse_args()
 
-    for name, total in tally(git_log(FORMATS[args.by]), args.by):
+    for name, total in tally(git_log(FORMATS[args.by], args.since), args.by):
         print(f"{name}: {total}")
 
 
