@@ -30,3 +30,13 @@
 | Download and merge changes | `git pull` |
 | Compare your branch with the remote | `git log --oneline origin/main..HEAD` |
 | Delete a remote branch | `git push origin --delete <branch>` |
+
+## Finding things in history
+
+| Task | Command |
+| --- | --- |
+| See who last changed each line | `git blame <file>` |
+| Find commits that added or removed some text | `git log -S "text"` |
+| Show one file's history, including renames | `git log --follow -- <file>` |
+| Search commit messages | `git log --grep="word"` |
+| Find lost commits | `git reflog` |
