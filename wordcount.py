@@ -41,12 +41,17 @@ def main():
     if args.top < 0:
         parser.error("--top must be 0 or more")
 
+    totals = [0, 0, 0]
     for path in args.files:
         text = read(path)
         lines, words, characters = count(text)
+        totals = [a + b for a, b in zip(totals, (lines, words, characters))]
         print(f"{path}: {lines} lines, {words} words, {characters} characters")
         for word, total in top_words(text, args.top):
             print(f"  {word}: {total}")
+    if len(args.files) > 1:
+        lines, words, characters = totals
+        print(f"total: {lines} lines, {words} words, {characters} characters")
 
 
 if __name__ == "__main__":
