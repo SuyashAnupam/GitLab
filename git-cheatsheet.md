@@ -20,3 +20,13 @@
 | List stashes | `git stash list` |
 | Bring back the latest stash | `git stash pop` |
 | See what a stash contains | `git stash show -p` |
+
+## Working with remotes
+
+| Task | Command |
+| --- | --- |
+| List remotes | `git remote -v` |
+| Download changes without merging | `git fetch origin` |
+| Download and merge changes | `git pull` |
+| Compare your branch with the remote | `git log --oneline origin/main..HEAD` |
+| Delete a remote branch | `git push origin --delete <branch>` |
