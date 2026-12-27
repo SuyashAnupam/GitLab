@@ -7,6 +7,8 @@ A small repository for practising Git.
 - `exp4.txt`: sample text file
 - `wordcount.py`: counts the lines, words and characters in a text file
 - `test_wordcount.py`: tests for the word counter
+- `commitstats.py`: counts commits per day or per author
+- `test_commitstats.py`: tests for the commit counter
 - `git-cheatsheet.md`: common Git commands
 
 ## Usage
@@ -20,6 +22,13 @@ git log --oneline | python wordcount.py
 
 # Also list the 5 most common words
 python wordcount.py --top 5 README.md
+
+# Leave out words like "the" and print JSON
+python wordcount.py --top 5 --skip-common --json README.md
+
+# Count commits per day, or per author for the last week
+python commitstats.py
+python commitstats.py --by author --since "1 week ago"
 
 # Run the tests
 python -m unittest
