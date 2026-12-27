@@ -1,6 +1,7 @@
 """Count the lines, words and characters in a text file."""
 
 import argparse
+import json
 import re
 import sys
 from collections import Counter
@@ -46,11 +47,28 @@ def main():
                         help="also show the N most common words")
     parser.add_argument("--skip-common", action="store_true",
                         help="leave words like \"the\" and \"and\" out of --top")
+    parser.add_argument("--json", action="store_true",
+                        help="print the results as JSON")
     args = parser.parse_args()
     if args.top < 0:
         parser.error("--top must be 0 or more")
 
     skip = COMMON_WORDS if args.skip_common else ()
+    if args.json:
+        results = []
+        for path in args.files:
+            text = read(path)
+            lines, words, characters = count(text)
+            results.append({
+                "file": path,
+                "lines": lines,
+                "words": words,
+                "characters": characters,
+                "top": dict(top_words(text, args.top, skip)),
+            })
+        print(json.dumps(results, indent=2, ensure_ascii=False))
+        return
+
     totals = [0, 0, 0]
     for path in args.files:
         text = read(path)
