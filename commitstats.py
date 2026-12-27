@@ -1,7 +1,10 @@
-"""Show how many commits the current Git repository has per day."""
+"""Show how many commits the current Git repository has per day or author."""
 
+import argparse
 import subprocess
 from collections import Counter
+
+FORMATS = {"day": "%as", "author": "%an"}
 
 
 def git_log(fmt):
@@ -11,13 +14,19 @@ def git_log(fmt):
     return result.stdout.splitlines()
 
 
-def tally(values):
-    """Return (value, count) pairs in order."""
-    return sorted(Counter(values).items())
+def tally(values, by):
+    """Return (value, count) pairs: days in date order, authors by count."""
+    counts = Counter(values)
+    return sorted(counts.items()) if by == "day" else counts.most_common()
 
 
 def main():
-    for name, total in tally(git_log("%as")):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--by", choices=FORMATS, default="day",
+                        help="what to group commits by (default: day)")
+    args = parser.parse_args()
+
+    for name, total in tally(git_log(FORMATS[args.by]), args.by):
         print(f"{name}: {total}")
 
 
