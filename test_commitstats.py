@@ -2,7 +2,7 @@ import os
 import tempfile
 import unittest
 
-from commitstats import git_log, tally
+from commitstats import chart, git_log, longest_streak, tally
 
 
 class TallyTests(unittest.TestCase):
@@ -24,6 +24,30 @@ class TallyTests(unittest.TestCase):
 
     def test_no_commits(self):
         self.assertEqual(tally([], "day"), [])
+
+
+class ChartTests(unittest.TestCase):
+    def test_bars_are_scaled_and_aligned(self):
+        self.assertEqual(chart([("a", 2), ("bcd", 4)], width=10),
+                         ["a    ##### 2", "bcd  ########## 4"])
+
+    def test_small_counts_still_get_a_bar(self):
+        self.assertEqual(chart([("a", 1), ("b", 100)], width=10)[0], "a  # 1")
+
+    def test_no_rows(self):
+        self.assertEqual(chart([]), [])
+
+
+class StreakTests(unittest.TestCase):
+    def test_finds_longest_run(self):
+        days = ["2026-09-23", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-26"]
+        self.assertEqual(longest_streak(days), 3)
+
+    def test_run_crosses_a_new_year(self):
+        self.assertEqual(longest_streak(["2027-01-01", "2026-12-31"]), 2)
+
+    def test_no_days(self):
+        self.assertEqual(longest_streak([]), 0)
 
 
 class GitLogTests(unittest.TestCase):
