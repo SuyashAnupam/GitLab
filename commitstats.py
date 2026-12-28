@@ -5,8 +5,8 @@ import subprocess
 import sys
 from collections import Counter
 
-FORMATS = {"day": "%as", "author": "%an", "weekday": "%ad"}
-DATE_FORMATS = {"weekday": "format:%A"}
+FORMATS = {"day": "%as", "author": "%an", "weekday": "%ad", "hour": "%ad"}
+DATE_FORMATS = {"weekday": "format:%A", "hour": "format:%H:00"}
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
