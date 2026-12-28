@@ -1,16 +1,18 @@
-"""Show how many commits the current Git repository has per day or author."""
+"""Show how many commits the current Git repository has per day, author and more."""
 
 import argparse
 import subprocess
 import sys
 from collections import Counter
 
-FORMATS = {"day": "%as", "author": "%an"}
+FORMATS = {"day": "%as", "author": "%an", "weekday": "%ad"}
+DATE_FORMATS = {"weekday": "format:%A"}
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
-def git_log(fmt, since=None):
+def git_log(fmt, since=None, date_format="short"):
     """Return one line of git log output per commit, in the given format."""
-    command = ["git", "log", f"--format={fmt}"]
+    command = ["git", "log", f"--format={fmt}", f"--date={date_format}"]
     if since:
         command.append(f"--since={since}")
     try:
@@ -23,9 +25,13 @@ def git_log(fmt, since=None):
 
 
 def tally(values, by):
-    """Return (value, count) pairs: days in date order, authors by count."""
+    """Return (value, count) pairs: authors by count, the rest in time order."""
     counts = Counter(values)
-    return sorted(counts.items()) if by == "day" else counts.most_common()
+    if by == "author":
+        return counts.most_common()
+    if by == "weekday":
+        return sorted(counts.items(), key=lambda item: WEEKDAYS.index(item[0]))
+    return sorted(counts.items())
 
 
 def main(argv=None):
@@ -36,7 +42,8 @@ def main(argv=None):
                         help="only count commits after this date, such as \"1 week ago\"")
     args = parser.parse_args(argv)
 
-    for name, total in tally(git_log(FORMATS[args.by], args.since), args.by):
+    values = git_log(FORMATS[args.by], args.since, DATE_FORMATS.get(args.by, "short"))
+    for name, total in tally(values, args.by):
         print(f"{name}: {total}")
 
 
