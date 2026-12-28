@@ -28,13 +28,13 @@ def tally(values, by):
     return sorted(counts.items()) if by == "day" else counts.most_common()
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--by", choices=FORMATS, default="day",
                         help="what to group commits by (default: day)")
     parser.add_argument("--since", metavar="DATE",
                         help="only count commits after this date, such as \"1 week ago\"")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     for name, total in tally(git_log(FORMATS[args.by], args.since), args.by):
         print(f"{name}: {total}")
