@@ -34,17 +34,35 @@ def tally(values, by):
     return sorted(counts.items())
 
 
+def chart(rows, width=40):
+    """Return one line per (name, count) pair, with bars scaled to fit width."""
+    if not rows:
+        return []
+    longest = max(len(name) for name, _ in rows)
+    largest = max(total for _, total in rows)
+    return [
+        f"{name:<{longest}}  {'#' * max(1, total * width // largest)} {total}"
+        for name, total in rows
+    ]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--by", choices=FORMATS, default="day",
                         help="what to group commits by (default: day)")
     parser.add_argument("--since", metavar="DATE",
                         help="only count commits after this date, such as \"1 week ago\"")
+    parser.add_argument("--chart", action="store_true",
+                        help="show the counts as a bar chart")
     args = parser.parse_args(argv)
 
     values = git_log(FORMATS[args.by], args.since, DATE_FORMATS.get(args.by, "short"))
-    for name, total in tally(values, args.by):
-        print(f"{name}: {total}")
+    rows = tally(values, args.by)
+    if args.chart:
+        print("\n".join(chart(rows)))
+    else:
+        for name, total in rows:
+            print(f"{name}: {total}")
 
 
 if __name__ == "__main__":
