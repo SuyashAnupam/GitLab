@@ -40,3 +40,13 @@
 | Show one file's history, including renames | `git log --follow -- <file>` |
 | Search commit messages | `git log --grep="word"` |
 | Find lost commits | `git reflog` |
+
+## Tagging releases
+
+| Task | Command |
+| --- | --- |
+| List tags | `git tag` |
+| Create a tag with a message | `git tag -a v1.0 -m "note"` |
+| Show what a tag points to | `git show v1.0` |
+| Push one tag | `git push origin v1.0` |
+| Delete a local tag | `git tag -d v1.0` |
