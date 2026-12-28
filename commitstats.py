@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 from collections import Counter
+from datetime import date, timedelta
 
 FORMATS = {"day": "%as", "author": "%an", "weekday": "%ad", "hour": "%ad"}
 DATE_FORMATS = {"weekday": "format:%A", "hour": "format:%H:00"}
@@ -35,6 +36,20 @@ def tally(values, by):
     return sorted(counts.items())
 
 
+def longest_streak(days):
+    """Return the longest run of consecutive days, given YYYY-MM-DD strings."""
+    dates = {date.fromisoformat(day) for day in days}
+    best = 0
+    for start in dates:
+        if start - timedelta(days=1) in dates:
+            continue
+        length = 1
+        while start + timedelta(days=length) in dates:
+            length += 1
+        best = max(best, length)
+    return best
+
+
 def chart(rows, width=40):
     """Return one line per (name, count) pair, with bars scaled to fit width."""
     if not rows:
@@ -56,9 +71,15 @@ def main(argv=None):
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--chart", action="store_true",
                         help="show the counts as a bar chart")
+    output.add_argument("--streak", action="store_true",
+                        help="show the longest run of days with a commit")
     output.add_argument("--json", action="store_true",
                         help="print the counts as JSON")
     args = parser.parse_args(argv)
+
+    if args.streak:
+        print(f"longest streak: {longest_streak(git_log('%as', args.since))} day(s)")
+        return
 
     values = git_log(FORMATS[args.by], args.since, DATE_FORMATS.get(args.by, "short"))
     rows = tally(values, args.by)
