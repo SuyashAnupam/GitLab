@@ -14,6 +14,14 @@ class TallyTests(unittest.TestCase):
         authors = ["Asha", "Ravi", "Ravi"]
         self.assertEqual(tally(authors, "author"), [("Ravi", 2), ("Asha", 1)])
 
+    def test_weekdays_start_on_monday(self):
+        days = ["Sunday", "Friday", "Monday", "Friday"]
+        self.assertEqual(tally(days, "weekday"),
+                         [("Monday", 1), ("Friday", 2), ("Sunday", 1)])
+
+    def test_hours_are_in_clock_order(self):
+        self.assertEqual(tally(["19:00", "09:00"], "hour"), [("09:00", 1), ("19:00", 1)])
+
     def test_no_commits(self):
         self.assertEqual(tally([], "day"), [])
 
