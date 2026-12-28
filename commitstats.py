@@ -1,6 +1,7 @@
 """Show how many commits the current Git repository has per day, author and more."""
 
 import argparse
+import json
 import subprocess
 import sys
 from collections import Counter
@@ -52,13 +53,18 @@ def main(argv=None):
                         help="what to group commits by (default: day)")
     parser.add_argument("--since", metavar="DATE",
                         help="only count commits after this date, such as \"1 week ago\"")
-    parser.add_argument("--chart", action="store_true",
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--chart", action="store_true",
                         help="show the counts as a bar chart")
+    output.add_argument("--json", action="store_true",
+                        help="print the counts as JSON")
     args = parser.parse_args(argv)
 
     values = git_log(FORMATS[args.by], args.since, DATE_FORMATS.get(args.by, "short"))
     rows = tally(values, args.by)
-    if args.chart:
+    if args.json:
+        print(json.dumps(dict(rows), indent=2, ensure_ascii=False))
+    elif args.chart:
         print("\n".join(chart(rows)))
     else:
         for name, total in rows:
