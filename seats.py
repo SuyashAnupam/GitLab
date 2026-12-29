@@ -6,23 +6,31 @@ class SeatError(Exception):
 
 
 class SeatMap:
-    """Tracks which seats are free and which are held by a user."""
+    """Tracks which seats are free and which are held or booked."""
 
     def __init__(self, seats):
         self._seats = set(seats)
         self._holds = {}
+        self._booked = {}
 
     def available(self):
         """Return the free seats in sorted order."""
-        return sorted(self._seats - self._holds.keys())
+        return sorted(self._seats - self._holds.keys() - self._booked.keys())
 
     def hold(self, seat, user):
         """Reserve a free seat for a user while they pay."""
         self._check_free(seat)
         self._holds[seat] = user
 
+    def confirm(self, seat, user):
+        """Turn a user's hold into a booking."""
+        if self._holds.get(seat) != user:
+            raise SeatError(f"{user} is not holding seat {seat}")
+        del self._holds[seat]
+        self._booked[seat] = user
+
     def _check_free(self, seat):
         if seat not in self._seats:
             raise SeatError(f"no such seat: {seat}")
-        if seat in self._holds:
+        if seat in self._holds or seat in self._booked:
             raise SeatError(f"seat {seat} is taken")
