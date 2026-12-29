@@ -1,5 +1,6 @@
 """A small in-memory model of seat booking."""
 
+import threading
 import time
 
 
@@ -19,11 +20,13 @@ class SeatMap:
         self._clock = clock
         self._holds = {}  # seat -> (user, time the hold expires)
         self._booked = {}
+        self._lock = threading.Lock()
 
     def available(self):
         """Return the free seats in sorted order."""
-        self._drop_expired()
-        return sorted(self._seats - self._holds.keys() - self._booked.keys())
+        with self._lock:
+            self._drop_expired()
+            return sorted(self._seats - self._holds.keys() - self._booked.keys())
 
     def hold(self, seat, user):
         """Reserve a free seat for a user while they pay."""
@@ -31,23 +34,26 @@ class SeatMap:
 
     def hold_all(self, seats, user):
         """Reserve several seats, or none of them if any is not free."""
-        seats = list(seats)
-        self._drop_expired()
-        for seat in seats:
-            self._check_free(seat)
-        for seat in seats:
-            self._holds[seat] = (user, self._clock() + self._hold_seconds)
+        with self._lock:
+            seats = list(seats)
+            self._drop_expired()
+            for seat in seats:
+                self._check_free(seat)
+            for seat in seats:
+                self._holds[seat] = (user, self._clock() + self._hold_seconds)
 
     def confirm(self, seat, user):
         """Turn a user's hold into a booking."""
-        self._check_held(seat, user)
-        del self._holds[seat]
-        self._booked[seat] = user
+        with self._lock:
+            self._check_held(seat, user)
+            del self._holds[seat]
+            self._booked[seat] = user
 
     def release(self, seat, user):
         """Give up a hold so that someone else can take the seat."""
-        self._check_held(seat, user)
-        del self._holds[seat]
+        with self._lock:
+            self._check_held(seat, user)
+            del self._holds[seat]
 
     def _drop_expired(self):
         now = self._clock()
