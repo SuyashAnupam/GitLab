@@ -9,6 +9,8 @@ A small repository for practising Git.
 - `test_wordcount.py`: tests for the word counter
 - `commitstats.py`: counts commits per day, weekday, hour or author
 - `test_commitstats.py`: tests for the commit counter
+- `seats.py`: in-memory seat booking with holds that expire
+- `test_seats.py`: tests for seat booking
 - `git-cheatsheet.md`: common Git commands
 
 ## Usage
@@ -36,4 +38,16 @@ python commitstats.py --streak
 
 # Run the tests
 python -m unittest
+```
+
+Booking a seat from Python:
+
+```python
+from seats import SeatMap
+
+seats = SeatMap(["A1", "A2", "A3"], hold_seconds=300)
+seats.hold_all(["A1", "A2"], "asha")  # reserved for 5 minutes
+seats.confirm("A1", "asha")           # booked
+seats.release("A2", "asha")           # free again
+print(seats.available())              # ['A2', 'A3']
 ```
