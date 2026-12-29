@@ -24,13 +24,21 @@ class SeatMap:
 
     def confirm(self, seat, user):
         """Turn a user's hold into a booking."""
-        if self._holds.get(seat) != user:
-            raise SeatError(f"{user} is not holding seat {seat}")
+        self._check_held(seat, user)
         del self._holds[seat]
         self._booked[seat] = user
+
+    def release(self, seat, user):
+        """Give up a hold so that someone else can take the seat."""
+        self._check_held(seat, user)
+        del self._holds[seat]
 
     def _check_free(self, seat):
         if seat not in self._seats:
             raise SeatError(f"no such seat: {seat}")
         if seat in self._holds or seat in self._booked:
             raise SeatError(f"seat {seat} is taken")
+
+    def _check_held(self, seat, user):
+        if self._holds.get(seat) != user:
+            raise SeatError(f"{user} is not holding seat {seat}")
