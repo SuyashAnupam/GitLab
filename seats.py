@@ -19,8 +19,15 @@ class SeatMap:
 
     def hold(self, seat, user):
         """Reserve a free seat for a user while they pay."""
-        self._check_free(seat)
-        self._holds[seat] = user
+        self.hold_all([seat], user)
+
+    def hold_all(self, seats, user):
+        """Reserve several seats, or none of them if any is not free."""
+        seats = list(seats)
+        for seat in seats:
+            self._check_free(seat)
+        for seat in seats:
+            self._holds[seat] = user
 
     def confirm(self, seat, user):
         """Turn a user's hold into a booking."""
