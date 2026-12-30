@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 .venv/
 
+# Local databases
+*.db
+
 # Secrets
 .env
 
