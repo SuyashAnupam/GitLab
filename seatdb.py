@@ -1,6 +1,7 @@
 """Seat booking stored in SQLite, so separate processes can share it safely."""
 
 import sqlite3
+import time
 
 from seats import SeatError
 
@@ -9,15 +10,21 @@ SCHEMA = (
     # The primary key on seat is what makes double booking impossible.
     """CREATE TABLE IF NOT EXISTS claims (
         seat TEXT PRIMARY KEY REFERENCES seats (name),
-        user TEXT NOT NULL
+        user TEXT NOT NULL,
+        expires_at REAL  -- NULL once the seat is booked
     )""",
 )
 
 
 class SeatDatabase:
-    """Tracks seats and who has claimed them in a SQLite file."""
+    """Tracks seats and who has claimed them in a SQLite file.
 
-    def __init__(self, path, seats=()):
+    A hold expires after hold_seconds unless it is confirmed first.
+    """
+
+    def __init__(self, path, seats=(), hold_seconds=300, clock=time.time):
+        self._hold_seconds = hold_seconds
+        self._clock = clock
         # isolation_level=None commits each statement as soon as it runs.
         self._db = sqlite3.connect(path, isolation_level=None)
         self._db.execute("PRAGMA foreign_keys = ON")
@@ -32,13 +39,27 @@ class SeatDatabase:
     def available(self):
         """Return the free seats in sorted order."""
         rows = self._db.execute(
-            "SELECT name FROM seats WHERE name NOT IN (SELECT seat FROM claims) ORDER BY name"
+            """SELECT name FROM seats WHERE name NOT IN (
+                   SELECT seat FROM claims WHERE expires_at IS NULL OR expires_at > ?
+               ) ORDER BY name""",
+            (self._clock(),),
         )
         return [name for (name,) in rows]
 
     def hold(self, seat, user):
         """Reserve a free seat for a user while they pay."""
+        now = self._clock()
         try:
-            self._db.execute("INSERT INTO claims (seat, user) VALUES (?, ?)", (seat, user))
+            # One statement, so no other process can act between check and write.
+            # It only replaces an existing claim if that claim has expired.
+            result = self._db.execute(
+                """INSERT INTO claims (seat, user, expires_at) VALUES (?, ?, ?)
+                   ON CONFLICT (seat) DO UPDATE
+                   SET user = excluded.user, expires_at = excluded.expires_at
+                   WHERE claims.expires_at <= ?""",
+                (seat, user, now + self._hold_seconds, now),
+            )
         except sqlite3.IntegrityError:
-            raise SeatError(f"seat {seat} is taken or does not exist") from None
+            raise SeatError(f"no such seat: {seat}") from None
+        if result.rowcount == 0:
+            raise SeatError(f"seat {seat} is taken")
