@@ -63,3 +63,19 @@ class SeatDatabase:
             raise SeatError(f"no such seat: {seat}") from None
         if result.rowcount == 0:
             raise SeatError(f"seat {seat} is taken")
+
+    def confirm(self, seat, user):
+        """Turn a user's hold into a booking."""
+        self._change_hold("UPDATE claims SET expires_at = NULL", seat, user)
+
+    def release(self, seat, user):
+        """Give up a hold so that someone else can take the seat."""
+        self._change_hold("DELETE FROM claims", seat, user)
+
+    def _change_hold(self, action, seat, user):
+        result = self._db.execute(
+            f"{action} WHERE seat = ? AND user = ? AND expires_at > ?",
+            (seat, user, self._clock()),
+        )
+        if result.rowcount == 0:
+            raise SeatError(f"{user} is not holding seat {seat}")
