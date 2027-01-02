@@ -68,6 +68,22 @@ class SeatDatabaseTests(unittest.TestCase):
         self.db.release("A1", "asha")
         self.assertEqual(self.db.available(), ["A1", "A2"])
 
+    def test_group_hold_is_undone_if_one_seat_is_taken(self):
+        self.db.hold("A2", "ravi")
+        with self.assertRaises(SeatError):
+            self.db.hold_all(["A1", "A2"], "asha")
+        self.assertEqual(self.open().available(), ["A1"])
+
+    def test_group_hold_takes_every_seat(self):
+        self.db.hold_all(["A1", "A2"], "asha")
+        self.assertEqual(self.open().available(), [])
+
+    def test_bookings_leave_out_holds(self):
+        self.db.hold_all(["A1", "A2"], "asha")
+        self.db.confirm("A2", "asha")
+        self.assertEqual(self.db.bookings("asha"), ["A2"])
+        self.assertEqual(self.db.bookings("ravi"), [])
+
     def test_only_one_process_gets_the_seat(self):
         jobs = [(self.path, f"user{n}") for n in range(12)]
         with multiprocessing.get_context("spawn").Pool(4) as pool:
