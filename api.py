@@ -3,10 +3,15 @@
 from contextlib import closing
 
 from fastapi import FastAPI
+from pydantic import BaseModel, Field
 
 from seatdb import SeatDatabase
 
 DEFAULT_SEATS = [f"{row}{number}" for row in "ABC" for number in range(1, 6)]
+
+
+class SeatRequest(BaseModel):
+    user: str = Field(min_length=1)
 
 
 def create_app(path="seats.db", seats=DEFAULT_SEATS, hold_seconds=300):
@@ -25,5 +30,11 @@ def create_app(path="seats.db", seats=DEFAULT_SEATS, hold_seconds=300):
     def list_available():
         with open_db() as db:
             return {"available": db.available()}
+
+    @app.post("/seats/{seat}/hold", status_code=201)
+    def hold(seat: str, request: SeatRequest):
+        with open_db() as db:
+            db.hold(seat, request.user)
+        return {"seat": seat, "user": request.user, "status": "held"}
 
     return app
