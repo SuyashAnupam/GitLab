@@ -44,4 +44,16 @@ def create_app(path="seats.db", seats=DEFAULT_SEATS, hold_seconds=300):
             db.hold(seat, request.user)
         return {"seat": seat, "user": request.user, "status": "held"}
 
+    @app.post("/seats/{seat}/confirm")
+    def confirm(seat: str, request: SeatRequest):
+        with open_db() as db:
+            db.confirm(seat, request.user)
+        return {"seat": seat, "user": request.user, "status": "booked"}
+
+    @app.post("/seats/{seat}/release")
+    def release(seat: str, request: SeatRequest):
+        with open_db() as db:
+            db.release(seat, request.user)
+        return {"seat": seat, "status": "free"}
+
     return app
