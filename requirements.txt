@@ -1,0 +1,3 @@
+fastapi
+uvicorn
+httpx2  # used by the API tests
