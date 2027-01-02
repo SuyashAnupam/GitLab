@@ -8,6 +8,10 @@ class SeatError(Exception):
     """Raised when a seat action is not allowed."""
 
 
+class UnknownSeatError(SeatError):
+    """Raised when a seat does not exist."""
+
+
 class SeatMap:
     """Tracks which seats are free and which are held or booked.
 
@@ -65,7 +69,7 @@ class SeatMap:
 
     def _check_free(self, seat):
         if seat not in self._seats:
-            raise SeatError(f"no such seat: {seat}")
+            raise UnknownSeatError(f"no such seat: {seat}")
         if seat in self._holds or seat in self._booked:
             raise SeatError(f"seat {seat} is taken")
 

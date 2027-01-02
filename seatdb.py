@@ -3,7 +3,7 @@
 import sqlite3
 import time
 
-from seats import SeatError
+from seats import SeatError, UnknownSeatError
 
 SCHEMA = (
     "CREATE TABLE IF NOT EXISTS seats (name TEXT PRIMARY KEY)",
@@ -60,7 +60,7 @@ class SeatDatabase:
                 (seat, user, now + self._hold_seconds, now),
             )
         except sqlite3.IntegrityError:
-            raise SeatError(f"no such seat: {seat}") from None
+            raise UnknownSeatError(f"no such seat: {seat}") from None
         if result.rowcount == 0:
             raise SeatError(f"seat {seat} is taken")
 
