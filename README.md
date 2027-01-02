@@ -13,6 +13,8 @@ A small repository for practising Git.
 - `test_seats.py`: tests for seat booking
 - `seatdb.py`: seat booking in SQLite, safe to share between processes
 - `test_seatdb.py`: tests for the SQLite version
+- `api.py`: FastAPI service for the SQLite version
+- `test_api.py`: tests for the API (skipped if FastAPI is not installed)
 - `git-cheatsheet.md`: common Git commands
 
 ## Usage
@@ -68,3 +70,28 @@ print(db.available())  # ['A2', 'A3']
 
 The primary key on `claims.seat` allows only one claim per seat, and each hold is a
 single SQL statement, so two programs cannot both take the same seat.
+
+## Booking API
+
+```bash
+pip install -r requirements.txt
+uvicorn --factory api:create_app
+```
+
+Then open http://127.0.0.1:8000/docs to try it in the browser.
+
+| Request | What it does |
+| --- | --- |
+| `GET /seats` | List free seats |
+| `POST /seats/{seat}/hold` | Hold a seat for 5 minutes |
+| `POST /seats/{seat}/confirm` | Book a seat you are holding |
+| `POST /seats/{seat}/release` | Give up a hold |
+| `POST /holds` | Hold several seats, or none |
+| `GET /users/{user}/bookings` | List a user's booked seats |
+
+The `POST` requests take a JSON body such as `{"user": "asha"}`, and `/holds` also
+takes `"seats": ["A1", "A2"]`. A seat that does not exist returns 404, and a seat you
+cannot take or are not holding returns 409.
+
+There is no login, so the API trusts whatever user name it is sent. Keep it to local
+practice until it has authentication.
