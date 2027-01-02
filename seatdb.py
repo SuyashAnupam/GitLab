@@ -84,6 +84,14 @@ class SeatDatabase:
         """Give up a hold so that someone else can take the seat."""
         self._change_hold("DELETE FROM claims", seat, user)
 
+    def bookings(self, user):
+        """Return the seats a user has booked, in sorted order."""
+        rows = self._db.execute(
+            "SELECT seat FROM claims WHERE user = ? AND expires_at IS NULL ORDER BY seat",
+            (user,),
+        )
+        return [seat for (seat,) in rows]
+
     def _change_hold(self, action, seat, user):
         result = self._db.execute(
             f"{action} WHERE seat = ? AND user = ? AND expires_at > ?",
