@@ -66,4 +66,9 @@ def create_app(path="seats.db", seats=DEFAULT_SEATS, hold_seconds=300):
             db.hold_all(request.seats, request.user)
         return {"seats": request.seats, "user": request.user, "status": "held"}
 
+    @app.get("/users/{user}/bookings")
+    def bookings(user: str):
+        with open_db() as db:
+            return {"user": user, "seats": db.bookings(user)}
+
     return app
