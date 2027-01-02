@@ -16,6 +16,10 @@ class SeatRequest(BaseModel):
     user: str = Field(min_length=1)
 
 
+class GroupRequest(SeatRequest):
+    seats: list[str] = Field(min_length=1)
+
+
 def create_app(path="seats.db", seats=DEFAULT_SEATS, hold_seconds=300):
     """Return an app that serves the seats stored in the given database file."""
 
@@ -55,5 +59,11 @@ def create_app(path="seats.db", seats=DEFAULT_SEATS, hold_seconds=300):
         with open_db() as db:
             db.release(seat, request.user)
         return {"seat": seat, "status": "free"}
+
+    @app.post("/holds", status_code=201)
+    def hold_group(request: GroupRequest):
+        with open_db() as db:
+            db.hold_all(request.seats, request.user)
+        return {"seats": request.seats, "user": request.user, "status": "held"}
 
     return app
