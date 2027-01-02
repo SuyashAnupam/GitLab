@@ -64,6 +64,18 @@ class SeatDatabase:
         if result.rowcount == 0:
             raise SeatError(f"seat {seat} is taken")
 
+    def hold_all(self, seats, user):
+        """Reserve several seats, or none of them if any is not free."""
+        # IMMEDIATE takes the write lock now, so other writers wait their turn.
+        self._db.execute("BEGIN IMMEDIATE")
+        try:
+            for seat in dict.fromkeys(seats):
+                self.hold(seat, user)
+        except BaseException:
+            self._db.execute("ROLLBACK")
+            raise
+        self._db.execute("COMMIT")
+
     def confirm(self, seat, user):
         """Turn a user's hold into a booking."""
         self._change_hold("UPDATE claims SET expires_at = NULL", seat, user)
